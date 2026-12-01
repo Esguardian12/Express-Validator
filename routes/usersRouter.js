@@ -1,9 +1,12 @@
 const { Router } = require("express");
-const usersController = require("../controllers/userController");
-const userRouter = Router();
+const usersController = require("../controllers/usersController");
 
-usersRouter.get("/", usersController.userListGet);
+const usersRouter = Router();
+
+usersRouter.get("/", usersController.usersListGet);
 usersRouter.get("/create", usersController.userCreateGet);
-userRouter.post("/create", usersController.userCreatePost);
+usersRouter.post("/create", usersController.usersCreatePost);
+usersRouter.get("/:id/update", usersController.usersUpdateGet);
+usersRouter.post("/:id/update", usersController.usersUpdatePost);
 
 module.exports = usersRouter;
