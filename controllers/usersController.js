@@ -3,6 +3,9 @@ const { body, validationResult, matchedData } = require("express-validator");
 
 const alphaErr = "must only contain letters.";
 const lengthErr = "must be between 1 and 10 characters.";
+const emailErr = "must be a valid email address.";
+const ageErr = "must be a number between 18 and 120.";
+const bioErr = "must be at most 200 characters.";
 
 const validateUser = [ 
     body("firstName")
@@ -17,6 +20,19 @@ const validateUser = [
         .withMessage(`Last name ${alphaErr}`)
         .isLength({ min: 1, max: 10 })
         .withMessage(`Last name ${lengthErr}`),
+    body("email")
+        .trim()
+        .isEmail()
+        .withMessage(`Email ${emailErr}`),
+    body("age")
+        .optional({ values: "falsy"})
+        .isInit({ min: 18, max: 120 })
+        .withMessage( `Age ${ageErr}`),
+    body("bio")
+        .optional({ values : "falsy" })
+        .trim()
+        .isLength( { max : 200 })
+        .withMessage(`Bio ${bioErr}`),
 ];
 
 exports.usersListGet = (req, res) => {
@@ -43,8 +59,8 @@ exports.usersCreatePost = [
                 errors: errors.array(),
             });
         }
-        const { firstName, lastName } = matchedData(req);
-        usersStorage.addUser({ firstName, lastName });
+        const { firstName, lastName, email, age, bio } = matchedData(req);
+        usersStorage.addUser({ firstName, lastName, email, age, bio });
         res.redirect("/");
     },
 ];
@@ -69,7 +85,7 @@ exports.usersUpdatePost = [
                 errors: errors.array(),
             });
         }
-        const { firstName, lastName } = matchedData(req);
+        const { firstName, lastName, email, age, bio } = matchedData(req);
         usersStorage.updateUser(req.params.id, { firstName, lastName });
         res.redirect("/");
     },
@@ -78,4 +94,23 @@ exports.usersUpdatePost = [
 exports.usersDeletePost = (req, res) => {
     usersStorage.deleteUser(req.params.id);
     res.redirect("/");
+};
+
+exports.userSearchGet = (req, res) => {
+    const { name, email } = req.query;
+    const users = usersStorage.getUsers();
+
+    const matches = users.filter((user) => {
+        const fullName = `${user.firstName} ${user.lastName}`.toLowerCase();
+        const nameMatch = name ? fullName.includes(name.trim().toLowerCase()) : false;
+        const emailMatch = email ? user.email.toLowerCase().includes(email.trim().toLowerCase()) : false;
+
+        if (name && email) return nameMatch && emailMatch;
+        return nameMatch || emailMatch;
+    });
+
+    res.render("search", {
+        title: "Search Results",
+        users: matches,
+    });
 };
