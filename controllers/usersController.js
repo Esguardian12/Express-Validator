@@ -26,8 +26,8 @@ const validateUser = [
         .withMessage(`Email ${emailErr}`),
     body("age")
         .optional({ values: "falsy"})
-        .isInit({ min: 18, max: 120 })
-        .withMessage( `Age ${ageErr}`),
+        .isInt({ min: 18, max: 120 })
+        .withMessage(`Age ${ageErr}`),
     body("bio")
         .optional({ values : "falsy" })
         .trim()
@@ -86,7 +86,7 @@ exports.usersUpdatePost = [
             });
         }
         const { firstName, lastName, email, age, bio } = matchedData(req);
-        usersStorage.updateUser(req.params.id, { firstName, lastName });
+        usersStorage.updateUser(req.params.id, { firstName, lastName, email, age, bio });
         res.redirect("/");
     },
 ];
@@ -96,7 +96,7 @@ exports.usersDeletePost = (req, res) => {
     res.redirect("/");
 };
 
-exports.userSearchGet = (req, res) => {
+exports.usersSearchGet = (req, res) => {
     const { name, email } = req.query;
     const users = usersStorage.getUsers();
 
