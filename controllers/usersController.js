@@ -49,7 +49,7 @@ exports.usersCreatePost = [
     },
 ];
 
-exports.userUpdateGet = (req, res) => {
+exports.usersUpdateGet = (req, res) => {
     const user = usersStorage.getUser(req.params.id);
     res.render("updateUser", {
         title: "Update user",
@@ -74,3 +74,8 @@ exports.usersUpdatePost = [
         res.redirect("/");
     },
 ];
+
+exports.usersDeletePost = (req, res) => {
+    usersStorage.deleteUser(req.params.id);
+    res.redirect("/");
+};
